@@ -351,27 +351,20 @@
     }
     const user = currentUser();
     const key = resumeStorageKey(user);
-    let resumeText = (key ? localStorage.getItem(key) : "") || "";
-    let profileText = "";
+    let cvText = "";
     try {
       const profileResponse = await api(`/students/${user.id}`);
       const profile = profileResponse.student || {};
-      if (profile.resume_text) {
-        resumeText = profile.resume_text;
-        if (key) localStorage.setItem(key, resumeText);
-      }
-      profileText = [
-        profile.full_name, profile.university, profile.department, profile.skills,
-        profile.career_objective, profile.experience_level, profile.tools,
-        profile.projects, profile.certifications, profile.preferred_roles,
-        profile.location
-      ].filter(Boolean).join("\n");
+      cvText = String(profile.resume_text || "").trim().slice(0, 30000);
+      if (key && cvText) localStorage.setItem(key, cvText);
+      else if (key) localStorage.removeItem(key);
     } catch (error) {
-      console.warn("Could not load saved student profile for AI matching:", error.message);
+      console.warn("Could not load saved student resume for AI matching:", error.message);
+      setAiStatus("Could not verify your saved CV. Please refresh your profile and try again.", true);
+      return;
     }
-    const cvText = [resumeText.trim(), profileText].filter(Boolean).join("\n").slice(0, 30000);
     if (cvText.length < 20) {
-      setAiStatus("Upload your CV and complete your profile in My Profile to enable AI skill matching.");
+      setAiStatus("Please upload your CV and complete resume text extraction in My Profile before requesting AI recommendations.", true);
       return;
     }
     if (!jobs.length) {
