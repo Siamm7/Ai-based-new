@@ -318,13 +318,15 @@
   function matchScore(job, user) {
     const ai = aiRecommendations.get(Number(job.id));
     if (ai) {
+      const rawScore = ai.match_score ?? ai.final_score ?? ai.ai_score ?? ai.score;
+      const parsedScore = Number(rawScore);
       return {
-        matched: ai.matched_skills || [],
-        missing: ai.missing_skills || [],
-        score: Math.round(Number(ai.match_score) || 0),
-        semantic: Number(ai.semantic_score) || 0,
-        keyword: Number(ai.keyword_score) || 0,
-        cosine: Number(ai.cosine_similarity) || 0,
+        matched: Array.isArray(ai.matched_skills) ? ai.matched_skills : [],
+        missing: Array.isArray(ai.missing_skills) ? ai.missing_skills : [],
+        score: Number.isFinite(parsedScore) ? Math.round(parsedScore) : 0,
+        semantic: Number(ai.semantic_score ?? ai.semanticScore) || 0,
+        keyword: Number(ai.keyword_score ?? ai.keywordScore) || 0,
+        cosine: Number(ai.cosine_similarity ?? ai.cosineSimilarity) || 0,
         isAI: true
       };
     }
@@ -386,7 +388,10 @@
           method: "POST",
           body: JSON.stringify({ cv_text: cvText.slice(0, 30000) })
         });
-        aiRecommendations = new Map((result.recommendations || []).map(item => [Number(item.job_id), item]));
+        aiRecommendations = new Map((result.recommendations || []).map(item => [
+          Number(item.job_id ?? item.jobId ?? item.id),
+          item
+        ]).filter(([jobId]) => Number.isFinite(jobId)));
         aiRecommendationError = "";
         setAiStatus(aiRecommendations.size
           ? `AI skill matching completed for ${aiRecommendations.size} jobs.`
@@ -416,14 +421,13 @@
       .filter(j => (type === "All" || j.type.toLowerCase() === type.toLowerCase()) &&
         `${j.title} ${j.company} ${j.location} ${j.skills.join(" ")}`.toLowerCase().includes(search))
       .sort((a, b) => {
-        // Rank jobs by their actual match score, highest first.
-        // Use AI scores when available and keyword scores as the fallback.
+        // Show the jobs analyzed by Sentence-BERT first, ranked by their AI score.
+        // Remaining jobs follow using the profile-skill fallback score.
+        const aHasAI = a.match.isAI;
+        const bHasAI = b.match.isAI;
+        if (aHasAI !== bHasAI) return aHasAI ? -1 : 1;
         const scoreDifference = b.match.score - a.match.score;
         if (scoreDifference !== 0) return scoreDifference;
-        // Keep AI-ranked jobs ahead when scores are tied.
-        const aHasAI = aiRecommendations.has(Number(a.id));
-        const bHasAI = aiRecommendations.has(Number(b.id));
-        if (aHasAI !== bHasAI) return aHasAI ? -1 : 1;
         return Number(a.id) - Number(b.id);
       });
     jobsContainer.innerHTML = "";
@@ -440,9 +444,11 @@
         <p><strong>Type:</strong> ${esc(job.type)}</p>
         <p><strong>Location:</strong> ${esc(job.location || "Not specified")}</p>
         <p><strong>Required skills:</strong> ${esc(job.skills.join(", ") || "Not specified")}</p>
+        <div class="job-match-score ${job.match.isAI ? "job-match-score-ai" : "job-match-score-profile"}">
+          <span>${job.match.isAI ? "AI Match Score" : "Profile Skill Match"}</span>
+          <strong>${job.match.score}%</strong>
+        </div>
         <p><strong>Matched skills:</strong> ${esc(job.match.matched.join(", ") || "None")}</p>
-        <p><strong>${job.match.isAI ? "AI match score" : "Keyword skill match"}:</strong> ${job.match.score}%</p>
-
         <p><strong>Missing skills:</strong> ${esc(job.match.missing.join(", ") || "None")}</p>
         <div class="job-actions">
         <button class="applyBtn" data-id="${Number(job.id)}">Apply Now</button>
