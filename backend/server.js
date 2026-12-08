@@ -1567,12 +1567,23 @@ app.post("/api/admin/import/:provider/:board", verifyToken, verifyAdmin, importP
 // ==========================================
 
 app.post("/api/recommendations", verifyToken, async function(req, res) {
-    const cvText = String(req.body.cv_text || "").trim();
+    // Always use the authenticated student's saved, extracted resume text.
+    // Do not accept profile fields or arbitrary client-supplied text as a substitute for a CV.
+    let cvText = "";
+    try {
+        const studentRows = await new Promise((resolve, reject) => {
+            db.query("SELECT resume_text FROM students WHERE id = ? LIMIT 1", [req.user.id],
+                (error, rows) => error ? reject(error) : resolve(rows));
+        });
+        cvText = String(studentRows[0]?.resume_text || "").trim().slice(0, 30000);
+    } catch (error) {
+        return sendDatabaseError(res, error);
+    }
 
-    if (cvText.length < 20 || cvText.length > 30000) {
+    if (cvText.length < 20) {
         return res.status(400).json({
             success: false,
-            message: "Please provide CV/resume text between 20 and 30,000 characters."
+            message: "Please upload your CV and complete resume text extraction before requesting AI recommendations."
         });
     }
 
