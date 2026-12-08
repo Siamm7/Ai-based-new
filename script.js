@@ -645,28 +645,90 @@
     if (!requireLogin()) return;
     const user = currentUser();
     if (user.role === "admin") return alert("Admin accounts cannot apply for jobs.");
-    const modal = document.createElement("div"); modal.id = "applicationModal";
-    modal.style.cssText = "position:fixed;inset:0;background:#0009;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px";
-    modal.innerHTML = `<form id="applicationForm" style="background:white;color:#222;max-width:520px;width:100%;padding:28px;border-radius:14px">
-      <button type="button" id="closeApply" style="float:right">Close</button><h2>Apply for ${esc(job.title)}</h2>
-      <p>${esc(job.company)} · ${esc(job.location || "")}</p><label for="coverLetter">Cover letter</label>
-      <textarea id="coverLetter" rows="6" required maxlength="5000" style="width:100%;box-sizing:border-box"></textarea>
-      <p id="applicationMessage" aria-live="polite"></p><button type="submit">Submit application</button></form>`;
+
+    const modal = document.createElement("div");
+    modal.id = "applicationModal";
+    modal.className = "application-modal";
+    modal.innerHTML = `
+      <form id="applicationForm" class="application-dialog" role="dialog" aria-modal="true" aria-labelledby="applicationTitle">
+        <div class="application-dialog-top">
+          <div class="application-heading-icon">↗</div>
+          <button type="button" id="closeApply" class="application-close" aria-label="Close application form">×</button>
+        </div>
+        <p class="application-eyebrow">JOB APPLICATION</p>
+        <h2 id="applicationTitle">Apply for this position</h2>
+        <p class="application-intro">Review the opportunity details and send your application to the employer.</p>
+        <div class="application-job-summary">
+          <div class="application-company-mark">${esc((job.company || "J").trim().charAt(0).toUpperCase())}</div>
+          <div class="application-job-copy">
+            <strong>${esc(job.title)}</strong>
+            <span>${esc(job.company || "Company not specified")}</span>
+            <small>${esc(job.location || "Location not specified")}</small>
+          </div>
+        </div>
+        <div class="application-form-section">
+          <label for="coverLetter">Cover letter <span>Required</span></label>
+          <p class="application-field-hint">Tell the employer why you are a good fit for this role.</p>
+          <textarea id="coverLetter" rows="7" required maxlength="5000" placeholder="Introduce yourself, describe your relevant skills and explain why you are interested in this opportunity..."></textarea>
+          <div class="application-character-hint">Maximum 5,000 characters</div>
+        </div>
+        <div class="application-submit-area">
+          <p class="application-privacy-note">Your application will be recorded in your account.</p>
+          <p id="applicationMessage" class="application-message" aria-live="polite"></p>
+          <div class="application-actions">
+            <button type="button" id="cancelApply" class="application-cancel">Cancel</button>
+            <button type="submit" class="application-submit">Submit application <span>→</span></button>
+          </div>
+        </div>
+      </form>`;
     document.body.appendChild(modal);
-    $("closeApply").onclick = () => modal.remove();
-    $("applicationForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const submit = $("applicationForm").querySelector('[type="submit"]'); submit.disabled = true;
+    document.body.classList.add("application-modal-open");
+
+    const closeApplication = () => {
+      modal.remove();
+      document.body.classList.remove("application-modal-open");
+      document.removeEventListener("keydown", onApplicationKeydown);
+    };
+    const onApplicationKeydown = event => {
+      if (event.key === "Escape") closeApplication();
+    };
+    $("closeApply").onclick = closeApplication;
+    $("cancelApply").onclick = closeApplication;
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeApplication();
+    });
+    document.addEventListener("keydown", onApplicationKeydown);
+    $("coverLetter").focus();
+
+    $("applicationForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = $("applicationForm");
+      const submit = form.querySelector('[type="submit"]');
+      const coverLetter = $("coverLetter").value.trim();
+      if (!coverLetter) {
+        $("coverLetter").focus();
+        return;
+      }
+      submit.disabled = true;
+      submit.innerHTML = "Submitting application…";
       try {
-        const data = await api("/applications", { method: "POST", body: JSON.stringify({ job_id: job.id, cover_letter: $("coverLetter").value.trim() }) });
-        statusMessage($("applicationMessage"), data.message || "Application recorded.");
+        const data = await api("/applications", {
+          method: "POST",
+          body: JSON.stringify({ job_id: job.id, cover_letter: coverLetter })
+        });
         if (job.source_url) {
           statusMessage($("applicationMessage"), "Application recorded. Redirecting to the company's application page…");
           window.location.href = job.source_url;
           return;
         }
-        setTimeout(() => modal.remove(), 900);
-      } catch (err) { statusMessage($("applicationMessage"), err.message, true); submit.disabled = false; }
+        statusMessage($("applicationMessage"), data.message || "Your application has been submitted successfully.");
+        submit.textContent = "Application submitted";
+        setTimeout(closeApplication, 1300);
+      } catch (err) {
+        statusMessage($("applicationMessage"), err.message, true);
+        submit.disabled = false;
+        submit.innerHTML = 'Submit application <span>→</span>';
+      }
     });
   }
   if (jobsContainer) jobsContainer.addEventListener("click", e => {
