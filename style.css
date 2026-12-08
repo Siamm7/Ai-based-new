@@ -987,3 +987,27 @@ body.application-modal-open{overflow:hidden}
  .application-actions{flex-direction:column-reverse}
  .application-actions button{width:100%}
 }
+
+
+/* Display both recommendation scores together without shifting the job card layout. */
+.job-match-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+.job-match-scores .job-match-score {
+  min-width: 0;
+  min-height: 66px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.job-match-scores .job-match-score span { font-size: 13px; line-height: 1.35; }
+.job-match-scores .job-match-score strong { white-space: nowrap; font-size: 20px; }
+.job-combined-score { margin: 4px 0 12px; color: #475569; font-size: 13px; }
+@media (max-width: 480px) { .job-match-scores { grid-template-columns: 1fr; } }
