@@ -939,3 +939,51 @@ button:disabled{cursor:not-allowed;opacity:.6;transform:none}
     font-size: 13px;
   }
 }
+
+
+/* Apply Now application dialog */
+body.application-modal-open{overflow:hidden}
+.application-modal{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:24px;background:rgba(13,24,48,.66);backdrop-filter:blur(5px);animation:applicationFadeIn .18s ease}
+.application-dialog{position:relative;width:min(100%,570px);max-height:calc(100vh - 48px);overflow-y:auto;margin:auto;padding:30px 32px 27px;border:1px solid #e7ecf5;border-radius:20px;background:#fff;color:#1d2940;box-shadow:0 24px 80px rgba(8,20,45,.28);animation:applicationRiseIn .22s ease;font-family:'DM Sans',sans-serif}
+.application-dialog-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.application-heading-icon{display:grid;width:42px;height:42px;place-items:center;border-radius:13px;background:#edf2ff;color:#3157d5;font-size:23px;font-weight:800}
+.application-close{display:grid;width:36px;height:36px;place-items:center;border:1px solid #e6eaf1;border-radius:10px;background:#fff;color:#68758a;font-size:24px;line-height:1;cursor:pointer;transition:.18s}
+.application-close:hover{background:#f2f5fa;color:#1d2940}
+.application-eyebrow{margin:0 0 7px;color:#3157d5;font-size:10px;font-weight:850;letter-spacing:1.5px}
+.application-dialog h2{margin:0;color:#17243b;font-size:25px;font-weight:850;letter-spacing:-.7px;line-height:1.25}
+.application-intro{margin:9px 0 20px;color:#77849a;font-size:13px;line-height:1.6}
+.application-job-summary{display:flex;align-items:center;gap:13px;margin:0 0 24px;padding:15px;border:1px solid #e7ecf5;border-radius:13px;background:#f8faff}
+.application-company-mark{display:grid;width:45px;height:45px;flex:0 0 45px;place-items:center;border-radius:12px;background:#e7edff;color:#3157d5;font-size:18px;font-weight:850}
+.application-job-copy{display:flex;min-width:0;flex-direction:column;gap:4px}
+.application-job-copy strong{overflow-wrap:anywhere;color:#25334c;font-size:13px;font-weight:800}
+.application-job-copy span{color:#52627d;font-size:12px;font-weight:650}
+.application-job-copy small{color:#8995a9;font-size:11px}
+.application-form-section label{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#2b3952;font-size:12px;font-weight:800}
+.application-form-section label span{padding:3px 7px;border-radius:5px;background:#fff1f1;color:#c24a55;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+.application-field-hint{margin:0 0 10px;color:#8793a7;font-size:11px;line-height:1.5}
+.application-form-section textarea{display:block;width:100%;min-height:155px;box-sizing:border-box;resize:vertical;padding:13px 14px;border:1px solid #dce3ef;border-radius:11px;outline:none;background:#fcfdff;color:#25334c;font:13px/1.65 'DM Sans',sans-serif;transition:border-color .18s,box-shadow .18s}
+.application-form-section textarea::placeholder{color:#a2adbd}
+.application-form-section textarea:focus{border-color:#829df2;background:#fff;box-shadow:0 0 0 4px rgba(49,87,213,.09)}
+.application-character-hint{margin-top:6px;color:#9aa5b5;font-size:10px;text-align:right}
+.application-submit-area{margin-top:20px;padding-top:17px;border-top:1px solid #edf0f5}
+.application-privacy-note{margin:0 0 12px;color:#8995a8;font-size:10.5px;line-height:1.5}
+.application-message{min-height:0;margin:0 0 10px;color:#16815b;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.application-message:empty{display:none}
+.application-actions{display:flex;justify-content:flex-end;gap:10px}
+.application-actions button{min-height:43px;padding:0 17px;border-radius:9px;font:750 12px 'DM Sans',sans-serif;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s}
+.application-cancel{border:1px solid #dfe5ef;background:#fff;color:#52617a}
+.application-cancel:hover{background:#f5f7fb}
+.application-submit{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #294bc1;background:linear-gradient(135deg,#4169e9,#294bc1);color:#fff;box-shadow:0 6px 15px rgba(49,87,213,.18)}
+.application-submit:hover{transform:translateY(-1px);box-shadow:0 9px 19px rgba(49,87,213,.25)}
+.application-submit:disabled{opacity:.65;cursor:wait;transform:none}
+.application-submit span{font-size:17px;line-height:10px}
+@keyframes applicationFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes applicationRiseIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){
+ .application-modal{align-items:flex-end;padding:12px}
+ .application-dialog{max-height:calc(100vh - 24px);padding:23px 19px 20px;border-radius:18px}
+ .application-dialog h2{font-size:22px}
+ .application-job-summary{padding:12px}
+ .application-actions{flex-direction:column-reverse}
+ .application-actions button{width:100%}
+}
