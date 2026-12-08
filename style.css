@@ -824,3 +824,118 @@ button:disabled{cursor:not-allowed;opacity:.6;transform:none}
  .recruiter-register-card .portal-grid .wide{grid-column:auto}
  .recruiter-file-action{display:none}
 }
+
+
+/* Targeted fixes: Explore Jobs search field, stable password toggles and visible AI scores. */
+.jobs-toolbar .search-wrap {
+  position: relative;
+  min-width: 0;
+}
+.jobs-toolbar .search-wrap::before {
+  z-index: 2;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  line-height: 1;
+  pointer-events: none;
+}
+.jobs-toolbar .search-wrap #searchInput {
+  display: block;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 15px 0 48px !important;
+  line-height: 48px;
+  text-overflow: ellipsis;
+}
+.jobs-toolbar .search-wrap #searchInput:focus {
+  padding-left: 48px !important;
+}
+.password-field-wrap {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+}
+.password-field-wrap > input {
+  display: block;
+  width: 100% !important;
+  box-sizing: border-box;
+  padding-right: 82px !important;
+}
+.password-field-wrap > .password-visibility-toggle,
+.recruiter-login-card .password-field-wrap > .password-visibility-toggle,
+.recruiter-register-card .password-field-wrap > .password-visibility-toggle {
+  position: absolute !important;
+  top: 50% !important;
+  right: 9px !important;
+  left: auto !important;
+  z-index: 3;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 52px !important;
+  max-width: 60px;
+  height: 30px !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 0 9px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: #edf2ff !important;
+  color: #3157d5 !important;
+  font: 700 12px/1 'DM Sans',sans-serif !important;
+  box-shadow: none !important;
+  transform: translateY(-50%) !important;
+  transition: background .15s,color .15s !important;
+}
+.password-field-wrap > .password-visibility-toggle:hover,
+.password-field-wrap > .password-visibility-toggle:focus,
+.password-field-wrap > .password-visibility-toggle:active {
+  background: #dce6ff !important;
+  color: #19358f !important;
+  transform: translateY(-50%) !important;
+}
+.job-match-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 13px;
+  padding: 11px 14px;
+  border: 1px solid #dce5ff;
+  border-radius: 11px;
+  background: #f5f8ff;
+}
+.job-match-score span {
+  color: #40516f;
+  font-size: 12px;
+  font-weight: 800;
+}
+.job-match-score strong {
+  color: #3157d5;
+  font: 800 20px/1 'Manrope',sans-serif;
+  white-space: nowrap;
+}
+.job-match-score-ai {
+  border-color: #b9dccc;
+  background: #effaf5;
+}
+.job-match-score-ai span,
+.job-match-score-ai strong {
+  color: #087a55;
+}
+.job-match-score-profile {
+  border-color: #e1e7f0;
+  background: #f7f9fc;
+}
+.job-match-score-profile strong {
+  color: #64748b;
+}
+@media(max-width:620px) {
+  .jobs-toolbar .search-wrap #searchInput {
+    font-size: 13px;
+  }
+}
